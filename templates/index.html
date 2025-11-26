@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP3转歌词工具 - Whisper转录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-list {
+            margin-top: 30px;
+        }
+
+        .file-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .file-list-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .clear-all-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .clear-all-btn:hover {
+            background: #f57c00;
+            transform: translateY(-1px);
+        }
+
+        .clear-all-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-item {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .file-size {
+            color: #999;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .remove-btn:hover {
+            background: #ff5252;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .history-section {
+            margin-top: 40px;
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .history-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .history-subtitle {
+            color: #777;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .history-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .history-btn:hover {
+            background: #764ba2;
+            transform: translateY(-1px);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #e0e0f0;
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .history-item-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .history-item-meta {
+            font-size: 0.85em;
+            color: #666;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .history-empty,
+        .history-loading {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        .result-item {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .status-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-error {
+            background: #f44336;
+            color: white;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .download-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            color: #f44336;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .model-selector {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+
+        .model-selector label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .model-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .model-selector select:hover {
+            border-color: #764ba2;
+        }
+
+        .model-selector select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .model-info {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 MP3转歌词工具</h1>
+            <p>使用Whisper AI进行语音转录，支持批量处理</p>
+        </div>
+        
+        <div class="content">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">点击或拖拽 MP3 / MP4 文件到此处</div>
+                <div class="upload-hint">支持批量上传音频/视频（最大500MB）</div>
+                <input type="file" id="fileInput" multiple accept=".mp3,.mp4">
+            </div>
+
+            <div class="file-list-container">
+                <div class="file-list-header">
+                    <span class="file-list-title">已选择文件 (<span id="fileCount">0</span>)</span>
+                    <button class="clear-all-btn" id="clearAllBtn" disabled>清空所有</button>
+                </div>
+                <div class="file-list" id="fileList"></div>
+            </div>
+
+            <div class="model-selector">
+                <label for="modelSelect">选择Whisper模型：</label>
+                <select id="modelSelect">
+                    <option value="small" selected>Small (推荐) - 速度快，准确度良好</option>
+                    <option value="medium">Medium - 速度较慢，准确度更高</option>
+                </select>
+                <div class="model-info">
+                    <strong>Small模型：</strong>处理速度快，适合大多数场景，模型大小约500MB<br>
+                    <strong>Medium模型：</strong>准确度更高，但处理速度较慢，模型大小约1.5GB
+                </div>
+            </div>
+
+            <div class="model-selector">
+                <label for="languageSelect">选择转录语言：</label>
+                <select id="languageSelect">
+                    <option value="en" selected>English (英文)</option>
+                    <option value="zh">中文</option>
+                    <option value="ja">日本語 (日文)</option>
+                    <option value="ko">한국어 (韩文)</option>
+                    <option value="es">Español (西班牙文)</option>
+                    <option value="fr">Français (法文)</option>
+                    <option value="de">Deutsch (德文)</option>
+                    <option value="auto">自动检测</option>
+                </select>
+                <div class="model-info">
+                    <strong>注意：</strong>选择语言后，Whisper将按该语言进行转录（不翻译）。选择"自动检测"将自动识别音频语言。
+                </div>
+            </div>
+
+            <div class="model-selector">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="wordLevelCheckbox" style="width: 20px; height: 20px; cursor: pointer;">
+                    <span style="font-weight: 600;">启用逐字时间戳</span>
+                </label>
+                <div class="model-info">
+                    <strong>逐字模式：</strong>启用后将生成逐字版本的SRT和LRC文件（文件名带_word后缀），每个词都有独立的时间戳，适合需要精确到词级别的字幕制作。
+                </div>
+            </div>
+
+            <button class="btn" id="uploadBtn" disabled>开始转录</button>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill">0%</div>
+                </div>
+                <div style="text-align: center; color: #666;" id="progressText">准备中...</div>
+            </div>
+
+            <div class="results" id="results"></div>
+
+            <div class="history-section">
+                <div>
+                    <div class="history-header">
+                        <div>
+                            <div class="history-title">历史记录</div>
+                            <div class="history-subtitle">显示最近 50 次处理结果</div>
+                        </div>
+                        <div class="history-actions">
+                            <button class="history-btn" id="refreshHistoryBtn">刷新</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="historyList" class="history-list">
+                    <div class="history-empty">暂无历史记录</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const results = document.getElementById('results');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const fileCount = document.getElementById('fileCount');
+        const historyList = document.getElementById('historyList');
+        const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
+
+        let selectedFiles = [];
+        const supportedExtensions = ['.mp3', '.mp4'];
+
+        // 点击上传区域
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 文件选择
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(Array.from(e.target.files));
+        });
+
+        // 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(Array.from(e.dataTransfer.files));
+        });
+
+        function handleFiles(files) {
+            const normalizedFiles = files.filter(file =>
+                supportedExtensions.some(ext => file.name.toLowerCase().endsWith(ext))
+            );
+
+            normalizedFiles.forEach(file => {
+                if (!selectedFiles.find(f => f.name === file.name && f.size === file.size)) {
+                    selectedFiles.push(file);
+                }
+            });
+            
+            if (normalizedFiles.length === 0 && files.length > 0) {
+                alert('仅支持上传 MP3 或 MP4 文件');
+            }
+
+            updateFileList();
+            uploadBtn.disabled = selectedFiles.length === 0;
+        }
+
+        function updateFileList() {
+            fileList.innerHTML = '';
+            selectedFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.innerHTML = `
+                    <span class="file-name">${file.name}</span>
+                    <span class="file-size">(${formatFileSize(file.size)})</span>
+                    <button class="remove-btn" onclick="removeFile(${index})">移除</button>
+                `;
+                fileList.appendChild(item);
+            });
+            
+            // 更新文件计数和清空按钮状态
+            fileCount.textContent = selectedFiles.length;
+            clearAllBtn.disabled = selectedFiles.length === 0;
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+            uploadBtn.disabled = selectedFiles.length === 0;
+        }
+
+        function clearAllFiles() {
+            if (selectedFiles.length === 0) return;
+            
+            if (confirm(`确定要删除所有 ${selectedFiles.length} 个文件吗？`)) {
+                selectedFiles = [];
+                updateFileList();
+                uploadBtn.disabled = true;
+            }
+        }
+
+        // 清空所有按钮事件
+        clearAllBtn.addEventListener('click', clearAllFiles);
+
+        async function fetchHistory() {
+            historyList.innerHTML = '<div class="history-loading">正在加载历史记录...</div>';
+            try {
+                const response = await fetch('/history?limit=50');
+                const data = await response.json();
+                renderHistory(data.history || []);
+            } catch (error) {
+                historyList.innerHTML = `<div class="history-empty">加载历史记录失败：${error.message}</div>`;
+            }
+        }
+
+        function renderHistory(items) {
+            if (!items.length) {
+                historyList.innerHTML = '<div class="history-empty">暂无历史记录</div>';
+                return;
+            }
+
+            historyList.innerHTML = '';
+            items.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+
+                const timestamp = new Date(item.timestamp || Date.now());
+                const dateStr = `${timestamp.toLocaleDateString()} ${timestamp.toLocaleTimeString()}`;
+
+                historyItem.innerHTML = `
+                    <div class="history-item-header">
+                        <span class="history-item-title">${item.original || '未知文件'}</span>
+                        <span class="status-badge status-success">已完成</span>
+                    </div>
+                    <div class="history-item-meta">
+                        <span>模型：${item.model_size || 'small'}</span>
+                        <span>语言：${(item.language === 'auto' ? '自动检测' : item.language) || '自动检测'}</span>
+                        <span>生成：<a href="/download/${item.srt}" target="_blank">SRT</a> / <a href="/download/${item.lrc}" target="_blank">LRC</a>${item.word_srt ? ` / <a href="/download/${item.word_srt}" target="_blank">逐字SRT</a> / <a href="/download/${item.word_lrc}" target="_blank">逐字LRC</a>` : ''}</span>
+                        <span>时间：${dateStr}</span>
+                    </div>
+                `;
+
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        refreshHistoryBtn.addEventListener('click', fetchHistory);
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // 上传和转录
+        uploadBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('files', file);
+            });
+            
+            // 添加模型选择
+            const modelSelect = document.getElementById('modelSelect');
+            formData.append('model_size', modelSelect.value);
+            
+            // 添加语言选择
+            const languageSelect = document.getElementById('languageSelect');
+            formData.append('language', languageSelect.value);
+            
+            // 添加逐字功能选择
+            const wordLevelCheckbox = document.getElementById('wordLevelCheckbox');
+            formData.append('word_level', wordLevelCheckbox.checked ? 'true' : 'false');
+
+            uploadBtn.disabled = true;
+            progressContainer.style.display = 'block';
+            results.style.display = 'none';
+            progressFill.style.width = '10%';
+            progressText.textContent = '正在上传文件...';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                progressFill.style.width = '100%';
+                progressText.textContent = '处理完成！';
+
+                displayResults(data.results);
+                fetchHistory();
+                
+            } catch (error) {
+                progressText.textContent = '处理失败: ' + error.message;
+                progressFill.style.background = '#f44336';
+            } finally {
+                uploadBtn.disabled = false;
+            }
+        });
+
+        function displayResults(resultsData) {
+            results.style.display = 'block';
+            results.innerHTML = '';
+
+            resultsData.forEach(result => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                
+                let content = `
+                    <div class="result-header">
+                        <span class="result-title">${result.original}</span>
+                        <span class="status-badge ${result.status === 'success' ? 'status-success' : 'status-error'}">
+                            ${result.status === 'success' ? '✓ 成功' : '✗ 失败'}
+                        </span>
+                    </div>
+                `;
+
+                if (result.status === 'success') {
+                    content += `
+                        <div class="download-buttons">
+                            <a href="/download/${result.srt}" class="download-btn" download>下载SRT</a>
+                            <a href="/download/${result.lrc}" class="download-btn" download>下载LRC</a>
+                            ${result.word_srt ? `<a href="/download/${result.word_srt}" class="download-btn" download>下载逐字SRT</a>` : ''}
+                            ${result.word_lrc ? `<a href="/download/${result.word_lrc}" class="download-btn" download>下载逐字LRC</a>` : ''}
+                        </div>
+                    `;
+                } else {
+                    content += `<div class="error-message">错误: ${result.error || '未知错误'}</div>`;
+                }
+
+                item.innerHTML = content;
+                results.appendChild(item);
+            });
+        }
+
+        // 初始化加载历史记录
+        fetchHistory();
+    </script>
+</body>
+</html>
+
