@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MP3转歌词工具 - Whisper转录</title>
+    <title>音频转歌词工具 - Whisper转录</title>
     <style>
         * {
             margin: 0;
@@ -418,16 +418,16 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🎵 MP3转歌词工具</h1>
-            <p>使用Whisper AI进行语音转录，支持批量处理</p>
+            <h1>🎵 音频转歌词工具</h1>
+            <p>使用Whisper AI进行语音转录，支持批量处理 MP3 / MP4 / MOV 文件</p>
         </div>
         
         <div class="content">
             <div class="upload-area" id="uploadArea">
                 <div class="upload-icon">📁</div>
-                <div class="upload-text">点击或拖拽 MP3 / MP4 文件到此处</div>
+                <div class="upload-text">点击或拖拽 MP3 / MP4 / MOV 文件到此处</div>
                 <div class="upload-hint">支持批量上传音频/视频（最大500MB）</div>
-                <input type="file" id="fileInput" multiple accept=".mp3,.mp4">
+                <input type="file" id="fileInput" multiple accept=".mp3,.mp4,.mov">
             </div>
 
             <div class="file-list-container">
@@ -453,17 +453,39 @@
             <div class="model-selector">
                 <label for="languageSelect">选择转录语言：</label>
                 <select id="languageSelect">
-                    <option value="en" selected>English (英文)</option>
+                    <option value="auto" selected>自动检测</option>
                     <option value="zh">中文</option>
+                    <option value="en">English (英文)</option>
                     <option value="ja">日本語 (日文)</option>
                     <option value="ko">한국어 (韩文)</option>
                     <option value="es">Español (西班牙文)</option>
                     <option value="fr">Français (法文)</option>
                     <option value="de">Deutsch (德文)</option>
-                    <option value="auto">自动检测</option>
+                    <option value="it">Italiano (意大利文)</option>
+                    <option value="pt">Português (葡萄牙文)</option>
+                    <option value="ru">Русский (俄文)</option>
+                    <option value="ar">العربية (阿拉伯文)</option>
+                    <option value="nl">Nederlands (荷兰文)</option>
+                    <option value="tr">Türkçe (土耳其文)</option>
+                    <option value="pl">Polski (波兰文)</option>
+                    <option value="sv">Svenska (瑞典文)</option>
+                    <option value="no">Norsk (挪威文)</option>
+                    <option value="da">Dansk (丹麦文)</option>
+                    <option value="fi">Suomi (芬兰文)</option>
+                    <option value="el">Ελληνικά (希腊文)</option>
+                    <option value="cs">Čeština (捷克文)</option>
+                    <option value="hu">Magyar (匈牙利文)</option>
+                    <option value="ro">Română (罗马尼亚文)</option>
+                    <option value="th">ไทย (泰文)</option>
+                    <option value="vi">Tiếng Việt (越南文)</option>
+                    <option value="id">Bahasa Indonesia (印尼文)</option>
+                    <option value="ms">Bahasa Melayu (马来文)</option>
+                    <option value="hi">हिन्दी (印地文)</option>
+                    <option value="he">עברית (希伯来文)</option>
+                    <option value="uk">Українська (乌克兰文)</option>
                 </select>
                 <div class="model-info">
-                    <strong>注意：</strong>选择语言后，Whisper将按该语言进行转录（不翻译）。选择"自动检测"将自动识别音频语言。
+                    <strong>注意：</strong>选择语言后，Whisper将按该语言进行转录（不翻译）。选择"自动检测"将自动识别音频语言。Whisper支持99种语言，以上为常用语言列表。
                 </div>
             </div>
 
@@ -474,6 +496,38 @@
                 </label>
                 <div class="model-info">
                     <strong>逐字模式：</strong>启用后将生成逐字版本的SRT和LRC文件（文件名带_word后缀），每个词都有独立的时间戳，适合需要精确到词级别的字幕制作。
+                </div>
+            </div>
+
+            <div class="model-selector">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="translateCheckbox" style="width: 20px; height: 20px; cursor: pointer;">
+                    <span style="font-weight: 600;">启用翻译功能</span>
+                </label>
+                <div style="margin-top: 10px;">
+                    <label for="translateToSelect" style="display: block; margin-bottom: 5px; font-weight: 500;">翻译目标语言：</label>
+                    <select id="translateToSelect" style="width: 100%; padding: 8px; border: 2px solid #667eea; border-radius: 8px; font-size: 0.95em; background: white; color: #333;">
+                        <option value="zh-CN" selected>中文（简体）</option>
+                        <option value="zh-TW">中文（繁体）</option>
+                        <option value="en">English (英文)</option>
+                        <option value="ja">日本語 (日文)</option>
+                        <option value="ko">한국어 (韩文)</option>
+                        <option value="es">Español (西班牙文)</option>
+                        <option value="fr">Français (法文)</option>
+                        <option value="de">Deutsch (德文)</option>
+                    </select>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label for="openaiApiKeyInput" style="display: block; margin-bottom: 5px; font-weight: 500;">OpenAI API密钥（可选）：</label>
+                    <input type="password" id="openaiApiKeyInput" placeholder="sk-..." style="width: 100%; padding: 8px; border: 2px solid #667eea; border-radius: 8px; font-size: 0.95em; background: white; color: #333; font-family: monospace;">
+                    <div style="font-size: 0.85em; color: #666; margin-top: 5px;">
+                        留空则使用Google翻译。提供API密钥将使用OpenAI GPT进行智能翻译，能更好地理解上下文和语境。
+                    </div>
+                </div>
+                <div class="model-info">
+                    <strong>翻译功能：</strong>启用后将自动将转录结果翻译成目标语言，生成翻译版本的SRT和LRC文件（文件名带_translated_后缀）。
+                    <br><strong>OpenAI翻译：</strong>提供API密钥后，将使用GPT模型进行翻译，能够更好地理解上下文、语气和语境，提供更准确的翻译结果。
+                    <br><strong>Google翻译：</strong>未提供API密钥时，将使用Google翻译作为备选方案。
                 </div>
             </div>
 
@@ -522,7 +576,7 @@
         const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
 
         let selectedFiles = [];
-        const supportedExtensions = ['.mp3', '.mp4'];
+        const supportedExtensions = ['.mp3', '.mp4', '.mov'];
 
         // 点击上传区域
         uploadArea.addEventListener('click', () => {
@@ -562,7 +616,7 @@
             });
             
             if (normalizedFiles.length === 0 && files.length > 0) {
-                alert('仅支持上传 MP3 或 MP4 文件');
+                alert('仅支持上传 MP3、MP4 或 MOV 文件');
             }
 
             updateFileList();
@@ -639,7 +693,8 @@
                     <div class="history-item-meta">
                         <span>模型：${item.model_size || 'small'}</span>
                         <span>语言：${(item.language === 'auto' ? '自动检测' : item.language) || '自动检测'}</span>
-                        <span>生成：<a href="/download/${item.srt}" target="_blank">SRT</a> / <a href="/download/${item.lrc}" target="_blank">LRC</a>${item.word_srt ? ` / <a href="/download/${item.word_srt}" target="_blank">逐字SRT</a> / <a href="/download/${item.word_lrc}" target="_blank">逐字LRC</a>` : ''}</span>
+                        ${item.translate ? `<span>翻译：${item.translate_to || 'zh'}</span>` : ''}
+                        <span>生成：<a href="/download/${item.srt}" target="_blank">SRT</a> / <a href="/download/${item.lrc}" target="_blank">LRC</a>${item.word_srt ? ` / <a href="/download/${item.word_srt}" target="_blank">逐字SRT</a> / <a href="/download/${item.word_lrc}" target="_blank">逐字LRC</a>` : ''}${item.translated_srt ? ` / <a href="/download/${item.translated_srt}" target="_blank">翻译SRT</a> / <a href="/download/${item.translated_lrc}" target="_blank">翻译LRC</a>` : ''}</span>
                         <span>时间：${dateStr}</span>
                     </div>
                 `;
@@ -678,6 +733,18 @@
             // 添加逐字功能选择
             const wordLevelCheckbox = document.getElementById('wordLevelCheckbox');
             formData.append('word_level', wordLevelCheckbox.checked ? 'true' : 'false');
+            
+            // 添加翻译功能选择
+            const translateCheckbox = document.getElementById('translateCheckbox');
+            const translateToSelect = document.getElementById('translateToSelect');
+            const openaiApiKeyInput = document.getElementById('openaiApiKeyInput');
+            formData.append('translate', translateCheckbox.checked ? 'true' : 'false');
+            if (translateCheckbox.checked) {
+                formData.append('translate_to', translateToSelect.value);
+                if (openaiApiKeyInput.value.trim()) {
+                    formData.append('openai_api_key', openaiApiKeyInput.value.trim());
+                }
+            }
 
             uploadBtn.disabled = true;
             progressContainer.style.display = 'block';
@@ -731,6 +798,8 @@
                             <a href="/download/${result.lrc}" class="download-btn" download>下载LRC</a>
                             ${result.word_srt ? `<a href="/download/${result.word_srt}" class="download-btn" download>下载逐字SRT</a>` : ''}
                             ${result.word_lrc ? `<a href="/download/${result.word_lrc}" class="download-btn" download>下载逐字LRC</a>` : ''}
+                            ${result.translated_srt ? `<a href="/download/${result.translated_srt}" class="download-btn" download>下载翻译SRT</a>` : ''}
+                            ${result.translated_lrc ? `<a href="/download/${result.translated_lrc}" class="download-btn" download>下载翻译LRC</a>` : ''}
                         </div>
                     `;
                 } else {

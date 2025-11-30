@@ -2,4 +2,6 @@ Flask==3.0.0
 openai-whisper==20231117
 ffmpeg-python==0.2.0
 Werkzeug==3.0.1
+deep-translator==1.11.4
+openai>=1.0.0
 
